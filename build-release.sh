@@ -7,7 +7,7 @@ npm run build -- --c=release || exit 1
 
 # Angular can't copy assets outside its outputPath (release/core), so favicon and assets are copied here
 cp src/favicon.ico release/
-tar -C src -cf - --exclude=assets/data --exclude=assets/scss --exclude=assets/fonts/evt-icons-project.json assets | tar -C release -xf -
+tar -C src -cf - --exclude=assets/data --exclude=assets/scss --exclude=assets/fonts/evt-icons-project.json --exclude=assets/config/examples assets | tar -C release -xf -
 
 cp USER_README.md release/README.md
 
