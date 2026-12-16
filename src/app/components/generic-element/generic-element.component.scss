@@ -2,3 +2,10 @@
 .app {
     background: violet;
 }
+:host(.tei-columns) {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    column-gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: start;
+}

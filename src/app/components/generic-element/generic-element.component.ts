@@ -5,6 +5,7 @@ import { EvtDynamicComponent } from '../components-mixins';
 
 @Component({
   selector: 'evt-generic-element',
+  host: { '[class.tei-columns]': 'data?.hasColumns' },
   templateUrl: './generic-element.component.html',
   styleUrls: ['./generic-element.component.scss'],
 })
