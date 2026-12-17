@@ -89,11 +89,9 @@ export class StructureXmlParserService {
     }
 
     for (const page of editionStructure.pages) {
-      const parent = this.divParser.parse(document.createElement('div')) as GenericElement;
-      parent.content = [...page.parsedContent];
-      const shouldSubstitute = this.processCbRecursive(parent, page.parsedContent as GenericElement[]);
-      if (shouldSubstitute) {
-        page.parsedContent = [parent];             
+      const grid = this.processCbRecursive(page.id, page.parsedContent as GenericElement[]);
+      if (grid) {
+        page.parsedContent = [grid];
       }
     }
 
@@ -664,17 +662,22 @@ private async checkDepaErrors(source: HTMLElement) {
   }
 
   private processCbRecursive(
-    parent: GenericElement,
+    pageId: string,
     children: GenericElement[] = []
-  ): boolean {
+  ): GenericElement | undefined {
     for (const child of children) {
-      this.processCbRecursive(child, child.content as GenericElement[]);
+      const grid = this.processCbRecursive(pageId, child.content as GenericElement[]);
+      if (grid) {
+        child.content = [grid];
+      }
     }
 
-    if (!children?.length) return false;
-    if (!children.some(x => x.type.name === Cb.name)) return;
+    if (!children.some(x => x.type.name === Cb.name)) return undefined;
 
-    const firstRealIndex = children.findIndex(c => !this.isIgnorableNode(c));
+    // A range spanning different XML containers can retain its opening page marker inside a cloned wrapper.
+    const firstRealIndex = children.findIndex(c =>
+      !this.isIgnorableNode(c) && !(this.isSeparatorNode(c) && c.attributes?.id === pageId)
+    );
     if (children[firstRealIndex]?.type.name !== Cb.name) {
       throw new Error("First real element must be <cb/>");
     }
@@ -682,7 +685,6 @@ private async checkDepaErrors(source: HTMLElement) {
     const cbIndexes = children
       .map((c, i) => c.type?.name === Cb.name ? i : -1)
       .filter(i => i !== -1);
-    if (!cbIndexes.length) return false;
 
     const columns: GenericElement[] = [];
     for (let i = 0; i < cbIndexes.length; i++) {
@@ -700,20 +702,12 @@ private async checkDepaErrors(source: HTMLElement) {
       columns.push(parsedDiv);
     }
 
-    parent.content = columns;
+    // Each viewer renders one column. Their shared host owns the grid.
+    const grid = this.divParser.parse(document.createElement('div')) as GenericElement;
+    grid.content = columns;
+    grid.hasColumns = true;
 
-    const columnCount = columns.length;
-    parent.attributes = {
-      ...parent.attributes,
-      style: `
-      display: grid;
-      grid-template-columns: repeat(${columnCount}, 1fr);
-      column-gap: clamp(1.5rem, 4vw, 3rem);
-      align-items: start;
-    `
-    };
-
-    return true;
+    return grid;
   }
 
   private getPageUrl(imagesSource: ImagesSource, id: string) {

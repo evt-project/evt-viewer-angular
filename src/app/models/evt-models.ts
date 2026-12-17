@@ -34,6 +34,7 @@ export interface HighlightData {
 export class GenericElement {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     type: Type<any>;
+    hasColumns?: boolean;
     path?: string;
     class?: string;
     attributes: Attributes;
