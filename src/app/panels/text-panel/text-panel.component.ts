@@ -43,8 +43,6 @@ export class TextPanelComponent implements OnDestroy {
 
   @Input() showChangeLayerSelector: boolean;
 
-  @Input() enableHideDeletionsToggler: boolean;
-
   @Input() pageID: string;
   updatePageFromScroll$ = new BehaviorSubject<void>(undefined);
   updatePage$ = new BehaviorSubject<Page>(undefined);
@@ -134,6 +132,20 @@ export class TextPanelComponent implements OnDestroy {
   isSecondaryContentShown = () => !!this.secondaryContent;
 
   public enableProseVersesToggler = AppConfig.evtSettings.edition.proseVersesToggler;
+  public enableHideDeletionsToggler = AppConfig.evtSettings.edition.enableHideDeletionsToggler;
+  public hasDeletions$ = this.evtModelService.pages$.pipe(
+    map((pages) => {
+      const containsDeletion = (value: unknown, seen = new WeakSet<object>()): boolean => {
+        if (!value || typeof value !== 'object') { return false; }
+        if (seen.has(value)) { return false; }
+        seen.add(value);
+        if (Array.isArray(value)) { return value.some((item) => containsDeletion(item, seen)); }
+        const element = value as Record<string, unknown>;
+        return element.class === 'del' || Object.values(element).some((item) => containsDeletion(item, seen));
+      };
+      return containsDeletion(pages);
+    }),
+  );
   get defaultTextFlow() {
     if (!this.enableProseVersesToggler) {
       return undefined;

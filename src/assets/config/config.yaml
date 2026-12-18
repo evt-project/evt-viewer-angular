@@ -217,6 +217,8 @@ edition:
 
   # Indicate whether to activate or not the button to toggle text from prose flow to verses flow.
   proseVersesToggler: true
+  # Show the button for displaying or hiding deleted text.
+  enableHideDeletionsToggler: true
   # Indicate which flow you want to activate for the text as default.
   defaultTextFlow: verses
   # This indicates the multiplier for visualising verse numbers. For example, a value of 5 means

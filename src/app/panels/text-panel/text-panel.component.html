@@ -74,7 +74,7 @@
         </evt-button>
         <evt-entities-select (selectionChange)="itemsToHighlight$.next($event)"></evt-entities-select>
         <evt-verse-prose-select *ngIf="enableProseVersesToggler" (textModeSelectionChange)="toggleProseVerses($event)"></evt-verse-prose-select>
-        <evt-button *ngIf="enableHideDeletionsToggler"
+        <evt-button *ngIf="enableHideDeletionsToggler && (hasDeletions$ | async)"
             ariaLabel="{{ 'ariaLabels.hideDeletionsFromText' | translate }}"
             aria-role="button"
             [iconLeft]="hideDeletionsTogglerIcon"

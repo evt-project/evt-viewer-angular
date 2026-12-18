@@ -313,6 +313,7 @@ export interface EditionConfig {
     entitiesSelectItems: EntitiesSelectItemGroup[];
     notSignificantVariants: string[];
     proseVersesToggler: boolean;
+    enableHideDeletionsToggler?: boolean;
     defaultTextFlow: TextFlow;
     verseNumberPrinter: number;
     readingColorLight: string;
