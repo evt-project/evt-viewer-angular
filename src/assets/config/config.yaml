@@ -396,9 +396,9 @@ ui:
   # Button to activate the text-image linking
   syncZonesHighlightButton: true
   # Default image zoom level
-  defaultImageZoomLevel: 0.8
+  defaultImageZoomLevel: 1.0
   # Maximum image zoom level
-  maxImageZoomLevel: 2
+  maxImageZoomLevel: 2.0
 
   #######################################
   # Bibliography management

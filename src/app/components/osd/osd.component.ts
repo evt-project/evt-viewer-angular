@@ -44,6 +44,11 @@ interface OsdAnnotationAPI {
 interface OsdViewerAPI {
   addHandler: (eventName: string, handler: (x: { page?: number, position: {} }) => void) => void;
   goToPage: (page: number) => void;
+  world: {
+    getItemAt: (index: number) => {
+      getBounds: () => { x: number; y: number; width: number; height: number };
+    };
+  };
   viewport;
   gestureSettingsMouse;
   container;
@@ -158,6 +163,35 @@ export class OsdComponent implements AfterViewInit, OnDestroy {
     return intersections % 2 === 1;
   }
 
+  private alignPageTop(zoomFactor: number = 1.0, immediately: boolean = false) {
+    const clampedZoom = Math.max(0.1, Math.min(1.0, zoomFactor));
+    const imageBounds = this.viewer.world.getItemAt(0).getBounds();
+
+    // if image is smaller than the viewport, don't align to top, just center it
+    if (imageBounds.height < this.viewer.viewport.getBounds().height) {
+      return;
+    }
+
+    const aspectRatio = this.viewer.viewport.getAspectRatio();
+    const targetWidth = imageBounds.width / clampedZoom;
+    const targetHeight = targetWidth / aspectRatio;
+
+    const horizontalMargin = (targetWidth - imageBounds.width) / 2;
+    const targetX = imageBounds.x - horizontalMargin;
+
+    const topPadding = horizontalMargin * 0.6;
+    const targetY = imageBounds.y - topPadding;
+
+    const topRect = new OpenSeadragon.Rect(
+      targetX,
+      targetY,
+      targetWidth,
+      targetHeight
+    );
+
+    this.viewer.viewport.fitBounds(topRect, immediately);
+  }
+
   ngAfterViewInit() {
     this.viewerId = uuid('openseadragon');
     this.div.nativeElement.id = this.viewerId;
@@ -171,8 +205,8 @@ export class OsdComponent implements AfterViewInit, OnDestroy {
     const commonOptions = {
       visibilityRatio: 0.66,
       minZoomLevel: 0.3,
-      maxZoomLevel: AppConfig.evtSettings.edition.maxImageZoomLevel,
-      defaultZoomLevel: AppConfig.evtSettings.edition.defaultImageZoomLevel,
+      maxZoomLevel: AppConfig.evtSettings.ui.maxImageZoomLevel,
+      defaultZoomLevel: AppConfig.evtSettings.ui.defaultImageZoomLevel,
       sequenceMode: true,
       prefixUrl: 'assets/osd/images/',
       id: this.div.nativeElement.id,
@@ -260,6 +294,10 @@ export class OsdComponent implements AfterViewInit, OnDestroy {
           });
 
           tracker.setTracking(true);
+
+          setTimeout(() => {
+            this.alignPageTop(commonOptions.defaultZoomLevel);
+          }, 1);
         });
 
         if (!this.overlay) {
