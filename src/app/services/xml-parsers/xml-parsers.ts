@@ -1,7 +1,7 @@
 import { Injectable, Type } from '@angular/core';
 import { AppParser, RdgParser } from './app-parser';
 import {
-    AdditionParser, AnchorParser, AttributeMapParser, AttributeParser, CBParser, DamageParser, DeletionParser, GapParser,
+    AdditionParser, AnchorParser, AttributeMapParser, AttributeParser, CBParser, DamageParser, DeletionParser, FrameworkParser, GapParser,
     GenericElemParser, LBParser, MilestoneParser, NoteParser, ParagraphParser, PtrParser, SpanParser, SuppliedParser,
     TermParser, TextParser, VerseParser, VersesGroupParser, WordParser,
 } from './basic-parsers';
@@ -232,7 +232,8 @@ export function ParsersDecl(declarations: Array<Type<any>>) {
     WidthParser,
     WordParser,
     ZoneParser,
-    EntryParser
+    EntryParser,
+    FrameworkParser,
 ])
 export class XMLParsers {
 }

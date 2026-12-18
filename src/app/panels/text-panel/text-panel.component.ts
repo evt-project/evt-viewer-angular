@@ -133,8 +133,8 @@ export class TextPanelComponent implements OnDestroy {
 
   public enableProseVersesToggler = AppConfig.evtSettings.edition.proseVersesToggler;
   public enableHideDeletionsToggler = AppConfig.evtSettings.edition.enableHideDeletionsToggler;
-  public hasDeletions$ = this.evtModelService.pages$.pipe(
-    map((pages) => {
+  public hasDeletions$ = this.currentPage$.pipe(
+    map((page) => {
       const containsDeletion = (value: unknown, seen = new WeakSet<object>()): boolean => {
         if (!value || typeof value !== 'object') { return false; }
         if (seen.has(value)) { return false; }
@@ -143,7 +143,11 @@ export class TextPanelComponent implements OnDestroy {
         const element = value as Record<string, unknown>;
         return element.class === 'del' || Object.values(element).some((item) => containsDeletion(item, seen));
       };
-      return containsDeletion(pages);
+      const result = containsDeletion(page);
+      if(result) {
+        this.showDeletions = true;
+      }
+      return result;
     }),
   );
   get defaultTextFlow() {

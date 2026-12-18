@@ -49,7 +49,20 @@
 }
 
 .fw {
-    display: block;
+  display: block;
+  width: 100%;
+
+  &[data-place="top-middle"] {
+    text-align: center;
+  }
+
+  &[data-place="top-right"] {
+    text-align: right;
+  }
+
+  &[data-place="top-left"] {
+    text-align: left;
+  }
 }
 
 [type="pageNum"][place="top_right"] {
