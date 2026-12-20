@@ -4,6 +4,16 @@ EVT (Edition Visualization Technology) is an open-source tool for publishing dig
 
 The current development version is **2.1.0-beta**. See [`CHANGELOG.md`](CHANGELOG.md) for recent changes and the [GitHub releases](https://github.com/evt-project/evt-viewer-angular/releases) for downloadable packages.
 
+## About EVT
+
+EVT began as a tool for the digital edition of the Vercelli Book and has since grown into a viewer for different kinds of TEI-based editions. It is designed to let scholars publish and present encoded texts on the web without having to build a viewer from scratch, while giving readers an interface for exploring the text, its structure, and associated resources.
+
+## How it works
+
+EVT is a client-side Angular application. It loads the TEI/XML edition files and YAML configuration in the browser, parses the source text, and renders the edition and its available tools. Edition configuration controls the text sources, images and other resources, interface options, and editorial conventions. This lets an edition be prepared and customized without a separate XSLT preprocessing step or a server-side EVT component.
+
+The viewer supports different edition levels and display modes, including integrated and synoptic views, and can connect text with images and other edition resources. The exact tools and presentation depend on the edition and its configuration; see the [EVT Wiki](https://github.com/evt-project/evt-viewer-angular/wiki) for details.
+
 ## Using EVT
 
 To prepare an edition without modifying the source code, download a release package and follow the user guide. The [`USER_README.md`](USER_README.md) in this repository is included in release packages as `README.md`. Configuration and usage details are also available in the [EVT Wiki](https://github.com/evt-project/evt-viewer-angular/wiki).
