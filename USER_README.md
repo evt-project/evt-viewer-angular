@@ -30,7 +30,7 @@ Start with `assets/config/config.yaml`. It is the main configuration file and in
 
 Editorial conventions, which control the display of encoded phenomena such as additions and deletions, are configured in `assets/config/editorial_conventions_config.yaml`. The main configuration can point to a different editorial conventions file if needed.
 
-For available options and examples, consult the [Configuration Wiki](https://github.com/evt-project/evt-viewer-angular/wiki/Configuration), including [Edition Configuration](https://github.com/evt-project/evt-viewer-angular/wiki/Edition-Configuration), [File Configuration](https://github.com/evt-project/evt-viewer-angular/wiki/File-Configuration), [UI Configuration](https://github.com/evt-project/evt-viewer-angular/wiki/Ui-Configuration), and [Editorial Conventions Configuration](https://github.com/evt-project/evt-viewer-angular/wiki/Editorial-Conventions-Configuration).
+For available options and examples, consult the [Configuration Wiki](https://github.com/evt-project/evt-viewer-angular/wiki/Configuration), including [Edition Configuration](https://github.com/evt-project/evt-viewer-angular/wiki/Edition-Configuration) and [Editorial Conventions Configuration](https://github.com/evt-project/evt-viewer-angular/wiki/Editorial-Conventions-Configuration).
 
 ## 4. Customize styles
 
