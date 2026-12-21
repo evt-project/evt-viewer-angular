@@ -8,7 +8,7 @@ import { HttpClient } from '@angular/common/http';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { Page, Point, Surface, ViewerDataType } from '../../models/evt-models';
 import { OsdTileSource, ViewerDataInput } from '../../models/evt-polymorphic-models';
 import { uuid } from '../../utils/js-utils';
@@ -44,6 +44,7 @@ interface OsdAnnotationAPI {
 interface OsdViewerAPI {
   addHandler: (eventName: string, handler: (x: { page?: number, position: {} }) => void) => void;
   goToPage: (page: number) => void;
+  currentPage: () => number;
   world: {
     getItemAt: (index: number) => {
       getBounds: () => { x: number; y: number; width: number; height: number };
@@ -110,7 +111,9 @@ export class OsdComponent implements AfterViewInit, OnDestroy {
   @Input() set page(v: number) {
     if (v !== this._page) {
       this._page = v;
-      this.viewer?.goToPage(v);
+      if (this.viewer && this.viewer.currentPage() !== v) {
+        this.viewer.goToPage(v);
+      }
     }
   }
 
@@ -140,12 +143,7 @@ export class OsdComponent implements AfterViewInit, OnDestroy {
   constructor(
     private http: HttpClient, private linesHighlightService: EvtLinesHighlightService,
     private evtModelService: EVTModelService
-  ) {
-    this.pageChange.pipe(
-      takeUntil(this.unsubscribeAll$),
-      distinctUntilChanged(),
-    ).subscribe((x) => this.viewer?.goToPage(x - 1));
-  }
+  ) {}
 
   private isPointInsidePolygon(coords: Point[], x: number, y: number): boolean {
     let intersections = 0;
@@ -163,14 +161,9 @@ export class OsdComponent implements AfterViewInit, OnDestroy {
     return intersections % 2 === 1;
   }
 
-  private alignPageTop(zoomFactor: number = 1.0, immediately: boolean = false) {
+  private alignPageTop(zoomFactor: number = 1.0, immediately = false) {
     const clampedZoom = Math.max(0.1, Math.min(1.0, zoomFactor));
     const imageBounds = this.viewer.world.getItemAt(0).getBounds();
-
-    // if image is smaller than the viewport, don't align to top, just center it
-    if (imageBounds.height < this.viewer.viewport.getBounds().height) {
-      return;
-    }
 
     const aspectRatio = this.viewer.viewport.getAspectRatio();
     const targetWidth = imageBounds.width / clampedZoom;
@@ -179,7 +172,10 @@ export class OsdComponent implements AfterViewInit, OnDestroy {
     const horizontalMargin = (targetWidth - imageBounds.width) / 2;
     const targetX = imageBounds.x - horizontalMargin;
 
-    const topPadding = horizontalMargin * 0.6;
+    // Center pages that fit at the requested zoom, regardless of the previous viewport.
+    const topPadding = imageBounds.height <= targetHeight
+      ? (targetHeight - imageBounds.height) / 2
+      : horizontalMargin * 0.8;
     const targetY = imageBounds.y - topPadding;
 
     const topRect = new OpenSeadragon.Rect(
@@ -208,6 +204,7 @@ export class OsdComponent implements AfterViewInit, OnDestroy {
       maxZoomLevel: AppConfig.evtSettings.ui.maxImageZoomLevel,
       defaultZoomLevel: AppConfig.evtSettings.ui.defaultImageZoomLevel,
       sequenceMode: true,
+      preserveViewport: true,
       prefixUrl: 'assets/osd/images/',
       id: this.div.nativeElement.id,
       navigatorBackground: '#606060',
@@ -253,13 +250,13 @@ export class OsdComponent implements AfterViewInit, OnDestroy {
           } as OsdTileSource))
           : sortedTileSources;
 
-        this.viewer = OpenSeadragon({
+        const viewerOptions = {
           ...commonOptions,
           ...this.options,
+          initialPage: this.page ?? this.options?.initialPage ?? 0,
           tileSources: tiles,
-        });
-
-        this.viewer.goToPage(this.page);
+        };
+        this.viewer = OpenSeadragon(viewerOptions);
 
         this.viewer.addHandler('page', ({ page }) => {
           this.pageChange.next(page + 1);
@@ -282,23 +279,22 @@ export class OsdComponent implements AfterViewInit, OnDestroy {
           this.mouseClicked$.next({ x: imagePoint.x, y: imagePoint.y });
         });
 
+        let firstOpen = true;
         this.viewer.addHandler('open', () => {
-          const tracker = new OpenSeadragon.MouseTracker({
-            element: this.viewer.container,
-            moveHandler: (event) => {
-              const webPoint = event.position;
-              const viewportPoint = this.viewer.viewport.pointFromPixel(webPoint);
-              const imagePoint = this.viewer.viewport.viewportToImageCoordinates(viewportPoint);
-              this.mouseMoved$.next({ x: imagePoint.x, y: imagePoint.y });
-            },
-          });
-
-          tracker.setTracking(true);
-
-          setTimeout(() => {
-            this.alignPageTop(commonOptions.defaultZoomLevel);
-          }, 1);
+          this.alignPageTop(viewerOptions.defaultZoomLevel, firstOpen);
+          firstOpen = false;
         });
+
+        const tracker = new OpenSeadragon.MouseTracker({
+          element: this.viewer.container,
+          moveHandler: (event) => {
+            const webPoint = event.position;
+            const viewportPoint = this.viewer.viewport.pointFromPixel(webPoint);
+            const imagePoint = this.viewer.viewport.viewportToImageCoordinates(viewportPoint);
+            this.mouseMoved$.next({ x: imagePoint.x, y: imagePoint.y });
+          },
+        });
+        tracker.setTracking(true);
 
         if (!this.overlay) {
           this.overlay = this.viewer.canvasOverlay({
