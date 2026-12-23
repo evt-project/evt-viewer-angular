@@ -258,6 +258,8 @@ export interface UiConfig {
     secondaryFontSize: string;
     theme: string;
     syncZonesHighlightButton: boolean;
+    defaultImageZoomLevel: number;
+    maxImageZoomLevel: number;
 }
 export type CitingRanges = 'issue' | 'volume' | 'page';
 export type BibliographicProperties = 'author' | 'date' | 'title' | 'editor' | 'publication' | 'pubPlace' | 'publisher' | 'doi';
@@ -313,6 +315,7 @@ export interface EditionConfig {
     entitiesSelectItems: EntitiesSelectItemGroup[];
     notSignificantVariants: string[];
     proseVersesToggler: boolean;
+    enableHideDeletionsToggler?: boolean;
     defaultTextFlow: TextFlow;
     verseNumberPrinter: number;
     readingColorLight: string;
@@ -331,8 +334,6 @@ export interface EditionConfig {
         layerColors: string[];
     }>;
     startingFromDefinitiveLayer: boolean;
-    defaultImageZoomLevel: number;
-    maxImageZoomLevel: number;
     showSubstitutionMarker: boolean;
     multiPageEngineForCriticalEdition: boolean;
     structureSeparators: string[];

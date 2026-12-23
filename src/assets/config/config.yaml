@@ -217,6 +217,8 @@ edition:
 
   # Indicate whether to activate or not the button to toggle text from prose flow to verses flow.
   proseVersesToggler: true
+  # Show the button for displaying or hiding deleted text.
+  enableHideDeletionsToggler: true
   # Indicate which flow you want to activate for the text as default.
   defaultTextFlow: verses
   # This indicates the multiplier for visualising verse numbers. For example, a value of 5 means
@@ -394,9 +396,9 @@ ui:
   # Button to activate the text-image linking
   syncZonesHighlightButton: true
   # Default image zoom level
-  defaultImageZoomLevel: 0.8
+  defaultImageZoomLevel: 1.0
   # Maximum image zoom level
-  maxImageZoomLevel: 2
+  maxImageZoomLevel: 2.0
 
   #######################################
   # Bibliography management

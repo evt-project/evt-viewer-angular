@@ -318,6 +318,14 @@ export class VerseParser extends EmptyParser implements Parser<XMLElement> {
     }
 }
 
+@xmlParser('fw', FrameworkParser)
+export class FrameworkParser extends EmptyParser implements Parser<XMLElement> {
+    verseParser = createParser(VerseParser, this.genericParse);
+    parse(xml: XMLElement): Verse {
+        return this.verseParser.parse(xml);
+    }
+}
+
 @xmlParser('lg', VersesGroupParser)
 export class VersesGroupParser extends EmptyParser implements Parser<XMLElement> {
     attributeParser = createParser(AttributeParser, this.genericParse);
